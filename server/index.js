@@ -1,23 +1,24 @@
-import express from "express";
-import { WebSocketServer } from "ws";
+const express=require("express")
+const http=require("http")
+const path=require("path")
+const app=express()
+const {Server}=require("socket.io") 
+const server=http.createServer(app)
+const PORT=3000
 
-const app = express();
-const PORT = 3000;
+app.use(express.static(path.resolve("../client/public")))
+app.get("/",(req,res)=>{
+  return res.sendFile("../client/public/index.html")
+})
 
-// Start Express server
-const server = app.listen(PORT, () => {
-  console.log(`Server is listening at http://localhost:${PORT}`);
-});
+const io =new Server(server);
 
-// Attach WebSocket server to same HTTP server
-const wss = new WebSocketServer({ server });
-
-wss.on("connection", (ws) => {
-  console.log("New client connected");
-
-  ws.on("message", (data) => {
-    console.log(`Data from client: ${data}`);
-  });
-
-  ws.send("Thanks buddy!!");
-});
+io.on("connection",(socket)=>{
+  socket.on("user-msg",(msg)=>{
+    console.log(msg);
+   io.emit("message",msg);
+  })
+})
+server.listen(PORT,()=>{
+  console.log(`server is listening at port:${PORT}`);
+})
